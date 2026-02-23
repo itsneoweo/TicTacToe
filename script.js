@@ -1,6 +1,7 @@
 let circleTurn = true;
 const mainGrid = document.querySelector(".tictactoe-grid");
 const cells = document.getElementsByClassName("grid-cell");
+const message = document.getElementById("message");
 
 const haveWon = () => {
   // horizontal checks
@@ -44,16 +45,28 @@ const haveWon = () => {
   return null;
 };
 
-mainGrid.addEventListener("click", (e) => {
+let count = 0;
+
+function handleClick(e) {
   if (e.target.classList.contains("grid-cell") && e.target.innerHTML === "") {
     e.target.innerHTML = circleTurn ? "◯" : "╳";
     circleTurn = !circleTurn;
   }
 
+  count ++;
   let winner = haveWon();
-  if (!winner) return;
+  if (!winner) {
+    if (count === 9) {
+      message.innerText = "Nobody won!";
+    }
+    return;
+  }
   Array.from(cells).filter((_, idx) => winner.includes(idx)).forEach(cell  => (cell.classList.add('green-cell')));
-});
+  message.innerText = `${cells[winner[0]].innerText} wins!`;
+  mainGrid.removeEventListener('click', handleClick);
+}
+
+mainGrid.addEventListener("click", handleClick);
 
 const reset = document.getElementById("reset");
 reset.addEventListener("click", (_) => location.reload());
